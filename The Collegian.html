@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE COLLEGIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .breaking-news-container {
+            position: relative;
+            overflow: hidden;
+            background-color: #e53e3e; /* Red-500 */
+            color: white;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+        .breaking-news-list {
+            display: inline-block;
+            animation: move-marquee 30s linear infinite;
+        }
+        @keyframes move-marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Main Wrapper -->
+    <div class="max-w-screen-xl mx-auto p-2 sm:p-4">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
+            <div class="text-2xl sm:text-3xl font-bold text-gray-800">THE COLLEGIAN</div>
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <div class="relative hidden sm:block">
+                    <input type="text" id="search-input" placeholder="Search..." class="w-40 sm:w-64 px-4 py-2 text-sm border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <button class="absolute right-0 top-0 mt-1 mr-2.5 px-3 py-1.5 text-white bg-red-500 rounded-full hover:bg-red-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                    <div id="search-results" class="absolute w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-20 hidden"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Menu -->
+        <nav class="flex items-center justify-between p-2 sm:p-4 border-b border-gray-200">
+            <div id="nav-links" class="flex items-center flex-wrap space-x-2 md:space-x-6 text-gray-700 font-medium text-xs sm:text-sm">
+                <a href="#" data-page="news" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">News</a>
+                <a href="#" data-page="features" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Features</a>
+                <a href="#" data-page="sports" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Sports</a>
+                <a href="#" data-page="arts" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Arts & Culture</a>
+                <a href="#" data-page="opinion" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Opinion</a>
+                <a href="#" data-page="technology" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Technology</a>
+                <a href="#" data-page="entertainment" class="py-1 px-1 sm:px-2 hover:text-red-500 transition">Entertainment</a>
+            </div>
+        </nav>
+        
+        <!-- Breaking News Ticker -->
+        <div class="breaking-news-container">
+            <div class="breaking-news-list" id="breaking-news-ticker"></div>
+        </div>
+
+        <!-- Main Content Area - This section will be dynamically updated -->
+        <main id="content-container" class="p-4 sm:p-6">
+            <!-- Initial content goes here -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-gray-300 p-6 sm:p-8 rounded-b-lg">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8">
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-4">THE COLLEGIAN</h3>
+                    <p class="text-sm">Your source for news, features, and opinion from our community. Built to be modern, responsive, and easy to use.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-red-500 transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-red-500 transition">Contact</a></li>
+                        <li><a href="#" data-page="privacy" class="hover:text-red-500 transition">Privacy Policy</a></li>
+                        <li><a href="#" data-page="terms" class="hover:text-red-500 transition">Terms of Service</a></li>
+                        <li><a href="#" id="admin-link" class="hover:text-red-500 transition">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Newsletter</h4>
+                    <p class="text-sm mb-4">Subscribe to our newsletter to get the latest updates.</p>
+                    <form id="newsletter-form" class="flex">
+                        <input type="email" id="newsletter-email" placeholder="Your email..." required class="w-full px-3 py-2 text-gray-800 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-r-lg hover:bg-red-600 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="hover:text-red-500 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm3.325 5.5h-2.65v2.325h2.65V7.5zM12 18a6 6 0 110-12 6 6 0 010 12zm-2-8a2 2 0 100-4 2 2 0 000 4zm4 0a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                        </a>
+                        <a href="#" class="hover:text-red-500 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.325 8h-3.65v3.325h3.65V10zM12 18a6 6 0 110-12 6 6 0 010 12zm-2-8a2 2 0 100-4 2 2 0 000 4zm4 0a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                        </a>
+                        <a href="#" class="hover:text-red-500 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm-4 16a2 2 0 110-4 2 2 0 010 4zm0-6a2 2 0 110-4 2 2 0 010 4zm8 6a2 2 0 110-4 2 2 0 010 4zm0-6a2 2 0 110-4 2 2 0 010 4z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 text-center text-sm">
+                &copy; 2025 THE COLLEGIAN. All rights reserved.
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Modal for displaying messages -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold mb-2 text-gray-800">Message</h3>
+            <p id="modal-message" class="text-gray-600"></p>
+            <button onclick="closeModal()" class="mt-4 bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition">OK</button>
+        </div>
+    </div>
+
+    <!-- JavaScript for Dynamic Pages -->
+    <script type="module">
+        // Global variables provided by the Canvas environment.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Turn on Firestore debug logging
+        setLogLevel('debug');
+        
+        let userId = null;
+        let isAuthReady = false;
+        
+        // Listen for authentication state changes
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+            } else {
+                userId = null;
+                // Sign in anonymously if not authenticated
+                if (initialAuthToken) {
+                    try {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } catch (error) {
+                        console.error("Custom token sign-in failed:", error);
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    await signInAnonymously(auth);
+                }
+            }
+            isAuthReady = true;
+            // Only render and attach listeners after authentication is ready
+            renderPage('news');
+            updateBreakingNewsTicker();
+            attachFirestoreListeners();
+        });
+
+        const contentContainer = document.getElementById('content-container');
+        const navLinks = document.getElementById('nav-links');
+        const adminLink = document.getElementById('admin-link');
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+        const newsletterForm = document.getElementById('newsletter-form');
+        const breakingNewsTicker = document.getElementById('breaking-news-ticker');
+        const REACTION_EMOJIS = ['👍', '❤️', '😮', '😂'];
+
+        const ADMIN_PIN = '2003';
+        const ARTICLES_COLLECTION_PATH = `artifacts/${appId}/public/data/articles`;
+        const NEWSLETTER_COLLECTION_PATH = `artifacts/${appId}/public/data/subscribers`;
+        const REACTIONS_COLLECTION_PATH = `artifacts/${appId}/public/data/reactions`;
+
+        // Modal functions
+        const messageModal = document.getElementById('messageModal');
+        const modalMessage = document.getElementById('modal-message');
+
+        function showMessage(message) {
+            modalMessage.textContent = message;
+            messageModal.style.display = 'flex';
+        }
+
+        window.closeModal = function() {
+            messageModal.style.display = 'none';
+        }
+
+        // Notification functions
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        showMessage('Notifications enabled successfully!');
+                    } else if (permission === 'denied') {
+                        showMessage('Notifications are blocked. You can enable them in your browser settings.');
+                    } else {
+                        showMessage('Notification permission was not granted.');
+                    }
+                });
+            } else {
+                showMessage('Your browser does not support notifications.');
+            }
+        }
+
+        function notifyNewArticle(articleTitle) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('New Article Published!', {
+                    body: articleTitle,
+                    icon: 'https://placehold.co/64x64/red/fff?text=TC'
+                });
+            }
+        }
+
+        let allArticles = [];
+        let allReactions = [];
+        let allNewsletters = [];
+
+        // Firestore real-time listeners
+        function attachFirestoreListeners() {
+            if (!isAuthReady) return;
+
+            // Listen for real-time changes to articles
+            onSnapshot(collection(db, ARTICLES_COLLECTION_PATH), (snapshot) => {
+                allArticles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderPage(currentPage);
+                updateBreakingNewsTicker();
+                if (document.getElementById('article-list')) {
+                    renderArticleList();
+                }
+            });
+
+            // Listen for real-time changes to reactions
+            onSnapshot(collection(db, REACTIONS_COLLECTION_PATH), (snapshot) => {
+                allReactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                // Re-render the reactions for the current article if on a details page
+                const articleId = getArticleIdFromUrl();
+                if (articleId) {
+                    const article = allArticles.find(a => a.id === articleId);
+                    if (article) {
+                        const aggregatedReactions = aggregateReactions(allReactions, article.id);
+                        renderReactions({ ...article, reactions: aggregatedReactions });
+                    }
+                }
+            });
+
+            // Listen for real-time changes to newsletter subscribers
+            onSnapshot(collection(db, NEWSLETTER_COLLECTION_PATH), (snapshot) => {
+                allNewsletters = snapshot.docs.map(doc => doc.data());
+                if (document.getElementById('newsletter-list')) {
+                    renderNewsletterList();
+                }
+            });
+        }
+        
+        function getArticleIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('article');
+        }
+
+        // Ticker functions
+        function updateBreakingNewsTicker() {
+            const articles = allArticles.slice(0, 5); // Get latest 5 articles
+            if (articles.length === 0) {
+                breakingNewsTicker.textContent = 'No breaking news at the moment.';
+                return;
+            }
+            const tickerHtml = articles.map(article => `<span class="px-4 py-1 inline-block">${article.title}</span>`).join('');
+            breakingNewsTicker.innerHTML = tickerHtml;
+        }
+
+        // Search functions
+        searchInput.addEventListener('input', (event) => {
+            const query = event.target.value.toLowerCase().trim();
+            if (query.length > 0) {
+                const filteredArticles = allArticles.filter(article =>
+                    article.title.toLowerCase().includes(query) || article.content.toLowerCase().includes(query)
+                );
+                renderSearchResults(filteredArticles);
+            } else {
+                searchResults.innerHTML = '';
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        function renderSearchResults(results) {
+            if (results.length > 0) {
+                const resultsHtml = results.map(article => `
+                    <div class="p-2 border-b border-gray-200 last:border-b-0">
+                        <a href="#" class="block hover:text-red-500 transition" onclick="showArticleDetails('${article.id}')">${article.title}</a>
+                    </div>
+                `).join('');
+                searchResults.innerHTML = resultsHtml;
+                searchResults.classList.remove('hidden');
+            } else {
+                searchResults.innerHTML = `<div class="p-2 text-sm text-gray-500">No results found.</div>`;
+                searchResults.classList.remove('hidden');
+            }
+        }
+
+        // Reaction and sharing functions
+        async function updateReactions(articleId, emoji) {
+            if (!userId) {
+                showMessage('Authentication not ready. Please try again.');
+                return;
+            }
+
+            const existingReactionQuery = query(collection(db, REACTIONS_COLLECTION_PATH),
+                where('userId', '==', userId),
+                where('articleId', '==', articleId)
+            );
+            const snapshot = await getDocs(existingReactionQuery);
+
+            if (!snapshot.empty) {
+                const reactionDoc = snapshot.docs[0];
+                if (reactionDoc.data().emoji === emoji) {
+                    await deleteDoc(doc(db, REACTIONS_COLLECTION_PATH, reactionDoc.id));
+                } else {
+                    await updateDoc(doc(db, REACTIONS_COLLECTION_PATH, reactionDoc.id), { emoji });
+                }
+            } else {
+                await addDoc(collection(db, REACTIONS_COLLECTION_PATH), {
+                    userId: userId,
+                    articleId: articleId,
+                    emoji: emoji,
+                    timestamp: new Date()
+                });
+            }
+        }
+
+        function aggregateReactions(reactions, articleId) {
+            const articleReactions = reactions.filter(r => r.articleId === articleId);
+            const counts = {};
+            REACTION_EMOJIS.forEach(emoji => {
+                counts[emoji] = articleReactions.filter(r => r.emoji === emoji).length;
+            });
+            return counts;
+        }
+
+        function renderReactions(article) {
+            const reactionsContainer = document.getElementById('reactions-container');
+            if (reactionsContainer) {
+                const userReactions = allReactions.filter(r => r.userId === userId);
+                const userReaction = userReactions.find(r => r.articleId === article.id)?.emoji;
+                const aggregatedReactions = aggregateReactions(allReactions, article.id);
+
+                const reactionsHtml = REACTION_EMOJIS.map(emoji => `
+                    <button onclick="updateReactions('${article.id}', '${emoji}')" 
+                            class="p-2 flex items-center space-x-1 rounded-full ${userReaction === emoji ? 'bg-red-200' : 'bg-gray-200'} hover:bg-gray-300 transition-colors">
+                        <span>${emoji}</span>
+                        <span class="text-sm font-semibold">${aggregatedReactions[emoji] || 0}</span>
+                    </button>
+                `).join('');
+                reactionsContainer.innerHTML = reactionsHtml;
+            }
+        }
+        
+        window.shareArticle = function() {
+            const dummy = document.createElement('input');
+            const articleUrl = window.location.href;
+            document.body.appendChild(dummy);
+            dummy.value = articleUrl;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showMessage('Article link copied to clipboard!');
+        }
+
+        // Dynamic page content and navigation
+        let currentPage = 'news';
+
+        const pages = {
+            'news': `
+                <div class="p-4 sm:p-8">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                        <h1 class="text-2xl font-bold text-gray-800 mb-4 sm:mb-0">News</h1>
+                        <button onclick="requestNotificationPermission()" class="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition">Enable Notifications</button>
+                    </div>
+                    <div id="all-articles" class="space-y-6"></div>
+                </div>
+            `,
+            'features': `<div class="bg-gray-50 rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Features</h1><p class="text-gray-600">Deep dives into the stories and people that make our community unique. From profiles on rising artists to in-depth looks at campus policy.</p></div>`,
+            'sports': `<div class="bg-white rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Sports</h1><p class="text-gray-600">Your go-to source for all things sports, including game recaps, athlete interviews, and season previews. Stay up-to-date with our teams' performance.</p></div>`,
+            'arts': `<div class="bg-gray-50 rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Arts & Culture</h1><p class="text-gray-600">From the latest gallery openings to student theater productions, we cover the vibrant arts scene on campus.</p></div>`,
+            'opinion': `<div class="bg-white rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Opinion</h1><p class="text-gray-600">Commentary and editorials on the issues that matter most to our community. These are the views of our writers, not necessarily the publication as a whole.</p></div>`,
+            'technology': `<div class="bg-gray-50 rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Technology</h1><p class="text-gray-600">The latest in tech news, gadgets, and software. We explore the innovations shaping our future, from AI to new hardware.</p></div>`,
+            'entertainment': `<div class="bg-gray-50 rounded-lg p-4 sm:p-8 shadow-md"><h1 class="text-2xl font-bold text-gray-800 mb-4">Entertainment</h1><p class="text-gray-600">Movie reviews, music news, and celebrity spotlights. Your source for all things pop culture and entertainment.</p></div>`,
+            'privacy': `
+                <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Privacy Policy</h1>
+                    <p class="text-sm text-gray-600 mb-4">Last Updated: ${new Date().toLocaleDateString()}</p>
+                    <div class="text-gray-700 space-y-4">
+                        <p>This Privacy Policy outlines how The Collegian ("we," "our," or "us") collects, uses, and protects your personal information when you use our website. We are committed to safeguarding your privacy and ensuring transparency in our data practices.</p>
+                        <h2 class="text-xl font-bold mt-6">Information We Collect</h2>
+                        <p>We collect information you voluntarily provide, such as your email address when you subscribe to our newsletter. We do not collect personally identifiable information without your knowledge.</p>
+                        <h2 class="text-xl font-bold mt-6">How We Use Your Information</h2>
+                        <p>The information we collect is used solely to enhance your experience with our services. Your email address is used to send you our newsletter, and reaction data is used to show article popularity.</p>
+                        <h2 class="text-xl font-bold mt-6">Data Security</h2>
+                        <p>We employ reasonable security measures to protect your information. However, please be aware that no method of transmission over the internet or electronic storage is 100% secure.</p>
+                        <h2 class="text-xl font-bold mt-6">Changes to This Policy</h2>
+                        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new policy on this page. Your continued use of the website after such modifications constitutes your acceptance of the updated policy.</p>
+                    </div>
+                </div>
+            `,
+            'terms': `
+                <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Terms of Service</h1>
+                    <p class="text-sm text-gray-600 mb-4">Last Updated: ${new Date().toLocaleDateString()}</p>
+                    <div class="text-gray-700 space-y-4">
+                        <p>Welcome to The Collegian! By accessing or using our website, you agree to comply with and be bound by the following Terms of Service. Please read them carefully.</p>
+                        <h2 class="text-xl font-bold mt-6">User Conduct</h2>
+                        <p>You agree to use our website for lawful purposes only. You must not use the site in any way that could damage, disable, or impair the website or interfere with any other party's use of the site. You agree not to post any content that is offensive, defamatory, or infringes on the rights of others.</p>
+                        <h2 class="text-xl font-bold mt-6">Intellectual Property</h2>
+                        <p>All content on this website, including articles, graphics, and logos, is the property of The Collegian or its content suppliers and is protected by copyright laws. You may not reproduce, distribute, or create derivative works from our content without explicit permission.</p>
+                        <h2 class="text-xl font-bold mt-6">Limitation of Liability</h2>
+                        <p>The content on this site is provided for informational purposes only. The Collegian shall not be liable for any damages arising from your use of the website. We make no warranties regarding the accuracy or completeness of the content.</p>
+                        <h2 class="text-xl font-bold mt-6">Changes to the Terms</h2>
+                        <p>We reserve the right to modify these Terms of Service at any time. Your continued use of the website after any such changes constitutes your acceptance of the updated policy.</p>
+                    </div>
+                </div>
+            `,
+        };
+
+        const adminHtml = `
+            <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md" id="pin-screen">
+                <h1 class="text-2xl font-bold text-gray-800 mb-4">Administrator Panel</h1>
+                <p class="text-gray-600 mb-4">Please enter the PIN to access the admin features.</p>
+                <div class="flex flex-col space-y-4">
+                    <input type="password" id="pin-input" placeholder="Enter PIN..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <button id="pin-submit-btn" class="w-full bg-red-500 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-600 transition">Submit PIN</button>
+                </div>
+            </div>
+            <div class="hidden" id="admin-content">
+                <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md mb-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Add/Edit Article</h2>
+                    <form id="article-form" class="space-y-4">
+                        <input type="hidden" id="article-id">
+                        <div>
+                            <label for="article-title" class="block text-sm font-medium text-gray-700">Article Title</label>
+                            <input type="text" id="article-title" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500">
+                        </div>
+                        <div>
+                            <label for="article-category" class="block text-sm font-medium text-gray-700">Category</label>
+                            <select id="article-category" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500">
+                                <option value="news">News</option>
+                                <option value="features">Features</option>
+                                <option value="sports">Sports</option>
+                                <option value="arts">Arts & Culture</option>
+                                <option value="opinion">Opinion</option>
+                                <option value="technology">Technology</option>
+                                <option value="entertainment">Entertainment</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="article-image" class="block text-sm font-medium text-gray-700">Image Upload</label>
+                            <input type="file" id="article-image" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                        </div>
+                        <div>
+                            <label for="article-content" class="block text-sm font-medium text-gray-700">Article Content</label>
+                            <textarea id="article-content" rows="10" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-500 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-600 transition">Save Article</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md mb-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Newsletter Subscribers</h2>
+                    <ul id="newsletter-list" class="space-y-2 text-sm text-gray-700"></ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md">
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Published Articles</h2>
+                    <div id="article-list" class="space-y-4"></div>
+                </div>
+            </div>
+        `;
+
+        // Render functions
+        function renderArticles(category) {
+            const articlesToRender = allArticles.filter(article => article.category === category);
+            
+            const articleContainer = document.getElementById('all-articles');
+            if (articleContainer) {
+                const articlesHtml = articlesToRender.map(article => `
+                    <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                        ${article.image ? `<img src="${article.image}" alt="${article.title}" class="rounded-lg mb-4 w-full h-auto object-cover">` : ''}
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-800">${article.title}</h3>
+                        <p class="text-gray-600 mt-2">${article.content.substring(0, 200)}...</p>
+                        <button onclick="showArticleDetails('${article.id}')" class="mt-4 text-red-500 hover:underline">Read More</button>
+                    </div>
+                `).join('');
+                articleContainer.innerHTML = articlesHtml;
+                if(articlesToRender.length === 0){
+                    articleContainer.innerHTML = `<p class="text-center text-gray-500">No articles found in this category.</p>`;
+                }
+            }
+        }
+
+
+        function renderArticleList() {
+            const listHtml = allArticles.map(article => `
+                <div class="p-4 bg-gray-50 rounded-lg flex flex-col sm:flex-row justify-between items-center sm:items-start border border-gray-200">
+                    <div>
+                        <h3 class="font-bold text-gray-800">${article.title}</h3>
+                        <p class="text-sm text-gray-500 mt-1 truncate max-w-sm">${article.content.substring(0, 100)}...</p>
+                        <span class="inline-block mt-2 px-2 py-1 bg-gray-200 rounded-full text-xs text-gray-600">${article.category}</span>
+                    </div>
+                    <div class="flex space-x-2 mt-2 sm:mt-0">
+                        <button onclick="editArticle('${article.id}')" class="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600 transition">Edit</button>
+                        <button onclick="deleteArticle('${article.id}')" class="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 transition">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('article-list').innerHTML = listHtml;
+        }
+
+        function renderNewsletterList() {
+            const listHtml = allNewsletters.map(emailDoc => `<li>${emailDoc.email}</li>`).join('');
+            document.getElementById('newsletter-list').innerHTML = listHtml;
+        }
+
+        window.showArticleDetails = function(id) {
+            const article = allArticles.find(a => a.id === id);
+            if (article) {
+                const articleHtml = `
+                    <div class="bg-white rounded-lg p-4 sm:p-8 shadow-md">
+                        <button onclick="renderPage('${article.category}')" class="text-red-500 hover:underline mb-4">&larr; Back to ${article.category.charAt(0).toUpperCase() + article.category.slice(1)}</button>
+                        ${article.image ? `<img src="${article.image}" alt="${article.title}" class="rounded-lg mb-6 w-full h-auto object-cover">` : ''}
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">${article.title}</h1>
+                        <div class="flex items-center space-x-4 mb-6">
+                            <h4 class="text-sm font-semibold text-gray-600">React:</h4>
+                            <div id="reactions-container" class="flex items-center space-x-2"></div>
+                            <button onclick="shareArticle()" class="flex items-center space-x-1 text-red-500 hover:text-red-600 transition">
+                                <span>Share</span>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 whitespace-pre-wrap">${article.content}</p>
+                    </div>
+                `;
+                contentContainer.innerHTML = articleHtml;
+                renderReactions(article);
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('article-id').value = '';
+            document.getElementById('article-title').value = '';
+            document.getElementById('article-category').value = 'news';
+            document.getElementById('article-image').value = '';
+            document.getElementById('article-content').value = '';
+        }
+
+        async function addOrUpdateArticle(event) {
+            event.preventDefault();
+            const id = document.getElementById('article-id').value;
+            const title = document.getElementById('article-title').value;
+            const category = document.getElementById('article-category').value;
+            const content = document.getElementById('article-content').value;
+            const imageFile = document.getElementById('article-image').files[0];
+
+            let imageData = '';
+
+            // Handle image upload with FileReader
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = async function(event) {
+                    imageData = event.target.result;
+                    const articleData = { title, category, content, image: imageData };
+                    await saveToFirestore(id, articleData, title);
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                const articleData = { title, category, content };
+                await saveToFirestore(id, articleData, title);
+            }
+        }
+
+        async function saveToFirestore(id, data, title) {
+            if (id) {
+                const articleRef = doc(db, ARTICLES_COLLECTION_PATH, id);
+                await updateDoc(articleRef, data);
+            } else {
+                await addDoc(collection(db, ARTICLES_COLLECTION_PATH), { ...data, createdAt: new Date() });
+            }
+            clearForm();
+            showMessage('Article saved successfully!');
+            if (!id) {
+                notifyNewArticle(title);
+            }
+        }
+
+        window.editArticle = function(id) {
+            const article = allArticles.find(a => a.id === id);
+            if (article) {
+                document.getElementById('article-id').value = article.id;
+                document.getElementById('article-title').value = article.title;
+                document.getElementById('article-category').value = article.category;
+                document.getElementById('article-content').value = article.content;
+                showMessage('You can now edit the article in the form above.');
+            }
+        };
+
+        window.deleteArticle = async function(id) {
+            await deleteDoc(doc(db, ARTICLES_COLLECTION_PATH, id));
+            showMessage('Article deleted successfully!');
+        };
+        
+        function renderPage(pageName) {
+            currentPage = pageName;
+            if (pageName === 'admin') {
+                contentContainer.innerHTML = adminHtml;
+                document.getElementById('pin-submit-btn').addEventListener('click', () => {
+                    const pin = document.getElementById('pin-input').value;
+                    if (pin === ADMIN_PIN) {
+                        document.getElementById('pin-screen').style.display = 'none';
+                        document.getElementById('admin-content').style.display = 'block';
+                        renderArticleList();
+                        renderNewsletterList();
+                        document.getElementById('article-form').addEventListener('submit', addOrUpdateArticle);
+                    } else {
+                        showMessage('Invalid PIN. Please try again.');
+                    }
+                });
+            } else {
+                const pageContent = pages[pageName];
+                if (pageContent) {
+                    contentContainer.innerHTML = pageContent;
+                    if (['news', 'features', 'sports', 'arts', 'opinion', 'technology', 'entertainment'].includes(pageName)) {
+                        renderArticles(pageName);
+                    }
+                }
+            }
+            searchResults.innerHTML = '';
+            searchResults.classList.add('hidden');
+        }
+
+        // Add event listeners
+        navLinks.addEventListener('click', (event) => {
+            const link = event.target.closest('a[data-page]');
+            if (link) {
+                event.preventDefault();
+                const page = link.dataset.page;
+                renderPage(page);
+            }
+        });
+
+        adminLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            renderPage('admin');
+        });
+
+        newsletterForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            if (email) {
+                await addDoc(collection(db, NEWSLETTER_COLLECTION_PATH), { email });
+                document.getElementById('newsletter-email').value = '';
+                showMessage('Thank you for subscribing to our newsletter!');
+            }
+        });
+        
+        // Footer links to new pages
+        document.querySelectorAll('a[data-page="privacy"], a[data-page="terms"]').forEach(link => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                renderPage(event.target.dataset.page);
+            });
+        });
+
+    </script>
+</body>
+</html>
